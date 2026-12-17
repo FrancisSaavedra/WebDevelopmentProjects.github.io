@@ -310,23 +310,35 @@ function bindImages() {
     var src = img.dataset.img;
     if (!src) return;
 
+    img.loading = "lazy";
+    img.decoding = "async";
+
+    var ph = img.parentNode.querySelector('.img-ph');
+    var fail = function () {
+      img.remove();
+      if (ph) {
+        ph.textContent = "Artwork unavailable";
+        ph.classList.add("is-missing");
+      }
+    };
+
     img.onload = function () {
-      var ph = img.parentNode.querySelector('.img-ph');
       if (ph) { ph.remove(); }
     };
-    
-    // If the path already has an extension, use it. 
+
+    // If the path already has an extension, use it.
     // Otherwise fallback to the multi-extension search.
     if (src.match(/\.(jpg|jpeg|png|webp|svg)$/i)) {
+      img.onerror = fail;
       img.src = src;
     } else {
       var i = 0;
       img.onerror = function () {
         i += 1;
-        if (i < IMG_EXTS.length) { 
-          img.src = src + IMG_EXTS[i]; 
-        } else { 
-          img.remove(); 
+        if (i < IMG_EXTS.length) {
+          img.src = src + IMG_EXTS[i];
+        } else {
+          fail();
         }
       };
       img.src = src + IMG_EXTS[0];

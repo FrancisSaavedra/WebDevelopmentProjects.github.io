@@ -4,6 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sephiroth profile: Masamune, Supernova and the Nibelheim turning point. A fan-made Final Fantasy VII bento profile.">
   <title>Character Profile - Sephiroth</title>
   <link rel="icon" type="image/svg+xml" href="../images/logo.svg">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -12,11 +13,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
-    .card {
-      min-height: 100px;
-      background-color: gray;
-    }
-
     :root {
       --void: #07080c;
       --panel: #0d0f15;
@@ -86,7 +82,7 @@
     }
 
     .site-brand { font-weight: 900; letter-spacing: .12em; }
-    .site-crumb { color: var(--muted); font-size: .8rem; letter-spacing: .06em; }
+    .site-crumb { color: var(--muted); font-size: .85rem; letter-spacing: .06em; }
 
     .site-back {
       margin-left: auto;
@@ -183,7 +179,7 @@
       font-size: .7rem;
       letter-spacing: .08em;
       color: rgba(18, 20, 26, .55);
-      background: repeating-linear-gradient(135deg, rgba(0, 0, 0, .04) 0 10px, transparent 10px 20px);
+      background: rgba(0, 0, 0, .16);
     }
 
     .img-ph::before {
@@ -197,10 +193,8 @@
     .card.t-photo { color: #fff; }
 
     .card.t-photo .img-ph {
-      color: rgba(255, 255, 255, .5);
-      background:
-        repeating-linear-gradient(135deg, rgba(255, 255, 255, .035) 0 10px, transparent 10px 20px),
-        linear-gradient(160deg, #1a1f2c, #0e1118);
+      color: rgba(255, 255, 255, .55);
+      background: linear-gradient(160deg, #1a1f2c, #0e1118);
     }
 
     .card.t-photo .img-ph::before { border-color: rgba(62, 240, 192, .35); }
@@ -247,12 +241,12 @@
     .card:hover .media.sword img { transform: translate(-50%, -50%) rotate(49deg) scale(1.06); }
 
     .weapon-label { position: absolute; z-index: 2; left: 1rem; top: .7rem; }
-    .weapon-sub   { position: absolute; z-index: 2; left: 1rem; bottom: .6rem; font-size: .7rem; }
+    .weapon-sub   { position: absolute; z-index: 2; left: 1rem; bottom: .6rem; font-size: .78rem; }
 
     .chip {
       display: inline-block;
-      font-size: .62rem;
-      letter-spacing: .2em;
+      font-size: .7rem;
+      letter-spacing: .14em;
       text-transform: uppercase;
       padding: .25rem .6rem;
       border-radius: 999px;
@@ -324,8 +318,8 @@
     }
 
     .nova-sub {
-      font-size: .66rem;
-      letter-spacing: .16em;
+      font-size: .72rem;
+      letter-spacing: .12em;
       text-transform: uppercase;
       color: #9fb8ff;
       margin: .4rem 0 .8rem;
@@ -403,6 +397,29 @@
       .card.t-hero .hero-name { font-size: clamp(1rem, 8cqw, 1.75rem); }
     }
 
+    :where(a, button, [tabindex]):focus-visible { outline: 2px solid var(--mako); outline-offset: 3px; }
+
+    a.site-crumb { text-decoration: none; transition: color .2s ease; }
+    a.site-crumb:hover { color: var(--mako); }
+
+    .img-ph.is-missing {
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Only lift cards where a real pointer can hover. */
+    @media (hover: none), (pointer: coarse) {
+      .card:hover { transform: none; box-shadow: none; }
+      .card:hover .media img { transform: none; }
+      .card:hover .media.sword img { transform: translate(-50%, -50%) rotate(49deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card, .media img, .media.sword img { transition: none; }
+    }
+
   </style>
 </head>
 
@@ -413,7 +430,7 @@
       <img class="site-logo" src="../images/logo.svg" alt="FRS logo">
       <span class="site-brand serif">FRS</span>
     </a>
-    <span class="site-crumb d-none d-sm-inline">Hobbies &rsaquo; Game Profiles</span>
+    <a class="site-crumb d-none d-sm-inline" href="../WBACT2/character_lists.html">Hobbies &rsaquo; Game Profiles</a>
     <a class="site-back" data-portfolio-link href="#">&larr; Back to Portfolio</a>
   </nav>
 
@@ -566,7 +583,7 @@
       </div>
     </div>
 
-    <p class="footnote">There are rooms for improvement and this will change over time; Square Enix.
+    <p class="footnote">Fan-made work in progress &middot; Characters and artwork &copy; Square Enix.</p>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
@@ -586,20 +603,29 @@
       var src = img.dataset.img;
       if (!src) return;
 
+      img.loading = 'lazy';
+      img.decoding = 'async';
+
+      var ph = img.parentNode.querySelector('.img-ph');
+      var fail = function () {
+        img.remove();
+        if (ph) { ph.textContent = 'Artwork unavailable'; ph.classList.add('is-missing'); }
+      };
+
       img.onload = function () {
-        var ph = img.parentNode.querySelector('.img-ph');
         if (ph) { ph.remove(); }
       };
 
       // If the path already has an extension, use it.
       if (src.match(/\.(jpg|jpeg|png|webp|svg)$/i)) {
+        img.onerror = fail;
         img.src = src;
       } else {
         var exts = ['.jpg', '.jpeg', '.png', '.webp'];
         var i = 0;
         img.onerror = function () {
           i += 1;
-          if (i < exts.length) { img.src = src + exts[i]; } else { img.remove(); }
+          if (i < exts.length) { img.src = src + exts[i]; } else { fail(); }
         };
         img.src = src + exts[0];
       }

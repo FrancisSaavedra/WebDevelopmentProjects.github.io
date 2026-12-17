@@ -22,7 +22,11 @@
     }
 
     * { box-sizing: border-box; }
-    .d-none { display: none !important; }
+
+    :where(a, button, input, select):focus-visible {
+      outline: 2px solid var(--edge-strong);
+      outline-offset: 3px;
+    }
 
     body {
       font-family: 'EB Garamond', Georgia, serif;
@@ -33,11 +37,11 @@
       min-height: 100vh;
       background:
         radial-gradient(circle at 14% 46%, transparent 0 250px, rgba(201, 179, 122, .13) 251px 252px, transparent 253px 330px, rgba(201, 179, 122, .09) 331px 332px, transparent 333px 410px, rgba(201, 179, 122, .06) 411px 412px, transparent 413px),
-        radial-gradient(ellipse at 10% 38%, rgba(225, 190, 105, .30), transparent 48%),
-        radial-gradient(ellipse at 58% 62%, rgba(168, 150, 108, .38), transparent 58%),
-        radial-gradient(ellipse at 15% 15%, rgba(110, 98, 72, .42), transparent 50%),
-        radial-gradient(ellipse at 90% 90%, rgba(70, 62, 46, .6), transparent 50%),
-        linear-gradient(180deg, #2a261d, #14120e);
+        radial-gradient(ellipse at 10% 38%, rgba(225, 190, 105, .16), transparent 48%),
+        radial-gradient(ellipse at 58% 62%, rgba(168, 150, 108, .2), transparent 58%),
+        radial-gradient(ellipse at 15% 15%, rgba(110, 98, 72, .26), transparent 50%),
+        radial-gradient(ellipse at 90% 90%, rgba(70, 62, 46, .45), transparent 50%),
+        linear-gradient(180deg, #211e17, #14120e);
       background-attachment: fixed;
     }
 
@@ -48,11 +52,25 @@
       align-items: center;
       gap: 12px;
       padding-bottom: 10px;
-      margin-bottom: 18px;
+      margin: 0 0 18px;
       border-bottom: 1px solid var(--edge);
       font-size: 1.4rem;
+      font-weight: 500;
       letter-spacing: .04em;
     }
+
+    .codex-back {
+      margin-left: auto;
+      padding: .3rem .8rem;
+      border: 1px solid var(--edge);
+      color: var(--gold);
+      font-size: .9rem;
+      letter-spacing: .06em;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .codex-back:hover { color: var(--cream); border-color: var(--edge-strong); }
 
     .menu-icon {
       width: 30px;
@@ -169,6 +187,10 @@
     .tile {
       position: relative;
       aspect-ratio: 1;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      appearance: none;
       background: radial-gradient(circle at 50% 40%, #3a3427, #17140e);
       border: 1px solid rgba(201, 179, 122, .2);
       cursor: pointer;
@@ -182,12 +204,14 @@
     .tile img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
     .tile .fallback { color: var(--dim); font-size: 2.2rem; }
 
-    .tile:hover {
-      border-color: var(--gold);
-      background: radial-gradient(circle at 50% 40%, #5a5038, #231e14);
-      transform: scale(1.06);
-      box-shadow: 0 0 18px rgba(201, 179, 122, .45);
-      z-index: 1;
+    @media (hover: hover) and (pointer: fine) {
+      .tile:hover {
+        border-color: var(--gold);
+        background: radial-gradient(circle at 50% 40%, #5a5038, #231e14);
+        transform: scale(1.06);
+        box-shadow: 0 0 18px rgba(201, 179, 122, .45);
+        z-index: 1;
+      }
     }
 
     .tile.active {
@@ -299,17 +323,34 @@
       .stage { padding: 22px 16px 40px; }
       .tile-grid { max-height: 380px; min-height: 0; grid-template-columns: repeat(5, 1fr); }
     }
+
+    @media (max-width: 900px) {
+      .tile-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    @media (max-width: 620px) {
+      .stage { padding: 16px 12px 32px; }
+      .menu-title { font-size: 1.15rem; }
+      .item-name { font-size: 1.5rem; }
+      .em-select, .em-input { font-size: 1rem; }
+      .tile-grid { grid-template-columns: repeat(3, 1fr); max-height: 46vh; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tile { transition: none; }
+    }
   </style>
 </head>
 
 <body>
   <div class="stage">
-    <div class="menu-title">
-      <div class="menu-icon"></div>
-      <div>Elden Ring Codex</div>
-    </div>
+    <h1 class="menu-title">
+      <span class="menu-icon" aria-hidden="true"></span>
+      <span>Elden Ring Codex</span>
+      <a class="codex-back" href="https://francissaavedra.github.io/">&larr; Portfolio</a>
+    </h1>
 
-    <div class="layout">
+    <main class="layout">
       <div class="panel left-col">
         <div class="filter-bar">
           <select class="em-select" id="category" onchange="getEntry()">
@@ -331,7 +372,7 @@
           </select>
           <select class="em-select d-none" id="subCategory" onchange="applyFilter()"></select>
           <div class="search-row">
-            <input type="text" class="em-input" id="searchInput" placeholder="Search by name..." autocomplete="off">
+            <input type="text" class="em-input" id="searchInput" placeholder="Search by name..." aria-label="Search entries by name" autocomplete="off">
             <button class="em-btn" id="searchBtn" onclick="getEntry()">Search</button>
           </div>
         </div>
@@ -340,7 +381,7 @@
       </div>
 
       <div class="center">
-        <div class="item-name empty" id="name">
+        <div class="item-name empty" id="name" aria-live="polite">
           <div class="spinner-border spinner-border-sm text-secondary" role="status">
             <span class="visually-hidden">Loading...</span>
           </div>
@@ -352,12 +393,12 @@
         <div class="sec-head d-none" id="descHead">Description</div>
         <div class="item-desc d-none" id="desc"></div>
 
-        <div class="alert-em" id="error"></div>
+        <div class="alert-em" id="error" role="alert"></div>
       </div>
 
       <div class="right-col">
         <div class="img-box" id="imgContainer">
-          <img id="image" src="" alt="" class="d-none">
+          <img id="image" alt="" class="d-none">
           <span class="placeholder" id="imgPlaceholder">?</span>
         </div>
 
@@ -366,7 +407,7 @@
           <div id="attrs"><div class="attr-empty">&mdash;</div></div>
         </div>
       </div>
-    </div>
+    </main>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
@@ -629,9 +670,11 @@
       var index = results.length;
       results.push(entry);
 
-      var tile = document.createElement("div");
+      var tile = document.createElement("button");
+      tile.type = "button";
       tile.className = "tile";
       tile.title = it.name || "";
+      tile.setAttribute("aria-pressed", "false");
       if (it.image) {
         var img = document.createElement("img");
         img.src = it.image;
@@ -664,7 +707,11 @@
 
     function showEntry(i) {
       activeIndex = i === null ? -1 : i;
-      for (var k = 0; k < tiles.length; k++) tiles[k].classList.toggle("active", k === activeIndex);
+      for (var k = 0; k < tiles.length; k++) {
+        var on = k === activeIndex;
+        tiles[k].classList.toggle("active", on);
+        tiles[k].setAttribute("aria-pressed", on ? "true" : "false");
+      }
 
       elDetails.innerHTML = "";
       elAttrs.innerHTML = "";
