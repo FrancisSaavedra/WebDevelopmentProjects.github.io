@@ -513,3 +513,12 @@ a.site-crumb:hover { color: var(--mako); }
   .media.buster-sword img,
   .media.gloves img { transition: none; }
 }
+
+/* Phone: keep the masthead to one line. */
+@media (max-width: 575.98px) {
+  .site-nav { gap: .5rem; padding: .5rem .75rem; }
+  .site-brand { display: none; }
+  .profile-switch { margin-left: auto; }
+  .profile-switch-link { padding: .45rem .6rem; font-size: .68rem; letter-spacing: .08em; }
+  .site-back { margin-left: 0; padding: .45rem .7rem; font-size: .8rem; }
+}

@@ -4,7 +4,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Elden Ring Codex | API Demo</title>
+  <title>Elden Ring Codex | Bosses, weapons and items browser</title>
+  <meta name="description" content="A fan-made Elden Ring codex: browse bosses, weapons, armor and items from the Elden Ring Fan API.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
     integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
@@ -42,7 +45,6 @@
         radial-gradient(ellipse at 15% 15%, rgba(110, 98, 72, .26), transparent 50%),
         radial-gradient(ellipse at 90% 90%, rgba(70, 62, 46, .45), transparent 50%),
         linear-gradient(180deg, #211e17, #14120e);
-      background-attachment: fixed;
     }
 
     .stage { max-width: 1720px; margin: 0 auto; padding: 22px 36px 40px; }
@@ -61,7 +63,7 @@
 
     .codex-back {
       margin-left: auto;
-      padding: .3rem .8rem;
+      padding: .65rem 1rem;
       border: 1px solid var(--edge);
       color: var(--gold);
       font-size: .9rem;
@@ -137,7 +139,7 @@
       font-family: inherit;
       font-weight: 600;
       font-size: 1.25rem;
-      padding: 8px 12px;
+      padding: 10px 12px;
     }
 
     .em-select option { background: #1b1812; }
@@ -153,7 +155,8 @@
       color: var(--cream);
       background: rgba(201, 179, 122, .15);
       border: 1px solid var(--edge-strong);
-      padding: 3px 14px;
+      min-height: 44px;
+      padding: 10px 16px;
     }
 
     .em-btn:hover { background: rgba(232, 220, 176, .3); color: #fff; }
@@ -182,6 +185,9 @@
       max-height: calc(100vh - 360px);
       min-height: 420px;
       overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(201, 179, 122, .5) rgba(0, 0, 0, .35);
     }
 
     .tile {
@@ -203,6 +209,21 @@
 
     .tile img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
     .tile .fallback { color: var(--dim); font-size: 2.2rem; }
+
+    .tile-name {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 1.4rem .5rem .35rem;
+      background: linear-gradient(to top, rgba(0, 0, 0, .85), transparent);
+      color: var(--cream);
+      font-size: .68rem;
+      line-height: 1.2;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
 
     @media (hover: hover) and (pointer: fine) {
       .tile:hover {
@@ -249,6 +270,7 @@
     }
 
     .item-name.empty { color: var(--dim); }
+    .item-name:focus { outline: none; }
     .item-sub { color: var(--gold); margin: 4px 0 14px; font-size: 1.05rem; }
 
     .stat-row {
@@ -272,6 +294,7 @@
       border-bottom: 1px solid var(--edge);
       color: var(--gold);
       font-size: 1.1rem;
+      font-weight: 500;
     }
 
     .sec-head::before { content: ""; width: 8px; height: 8px; background: var(--gold); transform: rotate(45deg); }
@@ -312,11 +335,22 @@
 
     .alert-em.show { display: block; }
 
+    .codex-foot {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--edge);
+      color: var(--dim);
+      font-size: .95rem;
+      line-height: 1.5;
+    }
+
+    .codex-foot a { color: var(--gold); }
+
     @media (max-width: 1500px) {
       .layout { grid-template-columns: minmax(0, 520px) minmax(0, 1fr) minmax(0, 300px); gap: 30px; }
     }
 
-    @media (max-width: 1150px) {
+    @media (max-width: 1280px) {
       .layout { grid-template-columns: 1fr; }
       .right-col { order: 2; }
       .left-col { position: static; }
@@ -333,11 +367,12 @@
       .menu-title { font-size: 1.15rem; }
       .item-name { font-size: 1.5rem; }
       .em-select, .em-input { font-size: 1rem; }
-      .tile-grid { grid-template-columns: repeat(3, 1fr); max-height: 46vh; }
+      .tile-grid { grid-template-columns: repeat(3, 1fr); max-height: none; overflow: visible; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .tile { transition: none; }
+      .tile:hover { transform: none; }
     }
   </style>
 </head>
@@ -353,7 +388,7 @@
     <main class="layout">
       <div class="panel left-col">
         <div class="filter-bar">
-          <select class="em-select" id="category" onchange="getEntry()">
+          <select class="em-select" id="category" aria-label="Category" onchange="getEntry()">
             <option value="bosses">Bosses</option>
             <option value="weapons">Weapons</option>
             <option value="armors">Armors</option>
@@ -370,7 +405,7 @@
             <option value="ammos">Ammo</option>
             <option value="classes">Classes</option>
           </select>
-          <select class="em-select d-none" id="subCategory" onchange="applyFilter()"></select>
+          <select class="em-select d-none" id="subCategory" aria-label="Filter by region or type" onchange="applyFilter()"></select>
           <div class="search-row">
             <input type="text" class="em-input" id="searchInput" placeholder="Search by name..." aria-label="Search entries by name" autocomplete="off">
             <button class="em-btn" id="searchBtn" onclick="getEntry()">Search</button>
@@ -381,7 +416,7 @@
       </div>
 
       <div class="center">
-        <div class="item-name empty" id="name" aria-live="polite">
+        <div class="item-name empty" id="name" aria-live="polite" tabindex="-1">
           <div class="spinner-border spinner-border-sm text-secondary" role="status">
             <span class="visually-hidden">Loading...</span>
           </div>
@@ -390,7 +425,7 @@
 
         <div id="details"></div>
 
-        <div class="sec-head d-none" id="descHead">Description</div>
+        <h2 class="sec-head d-none" id="descHead">Description</h2>
         <div class="item-desc d-none" id="desc"></div>
 
         <div class="alert-em" id="error" role="alert"></div>
@@ -399,20 +434,21 @@
       <div class="right-col">
         <div class="img-box" id="imgContainer">
           <img id="image" alt="" class="d-none">
-          <span class="placeholder" id="imgPlaceholder">?</span>
+          <span class="placeholder" id="imgPlaceholder" aria-hidden="true">?</span>
         </div>
 
         <div class="panel attr-panel">
-          <div class="sec-head">Attributes</div>
+          <h2 class="sec-head">Attributes</h2>
           <div id="attrs"><div class="attr-empty">&mdash;</div></div>
         </div>
       </div>
     </main>
+
+    <footer class="codex-foot">
+      <p>Unofficial fan project &middot; Data from the <a href="https://eldenring.fanapis.com/" target="_blank" rel="noopener">Elden Ring Fan API</a> &middot; Not affiliated with FromSoftware or Bandai Namco.</p>
+    </footer>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
-    crossorigin="anonymous"></script>
   <script>
     const API_URL = 'https://eldenring.fanapis.com/api';
     const PAGE_SIZE = 32;
@@ -474,7 +510,20 @@
     }
 
     function showError(msg) {
-      elError.textContent = msg;
+      elError.textContent = "";
+      var text = document.createElement("span");
+      text.textContent = msg;
+      var retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "em-btn";
+      retry.textContent = "Retry";
+      retry.style.marginLeft = "10px";
+      retry.onclick = function () {
+        clearError();
+        done = false;
+        loadMore();
+      };
+      elError.append(text, retry);
       elError.classList.add("show");
     }
 
@@ -496,7 +545,18 @@
       return String(v);
     }
 
-    function label(k) { return k.replace(/([A-Z])/g, " $1"); }
+    var LABELS = {
+      healthPoints: "HP", fp: "FP", stamina: "Stamina",
+      attackPhy: "Physical attack", attackMag: "Magic attack",
+      defence: "Defence", defencePhy: "Physical defence", defenceMag: "Magic defence",
+      weight: "Weight", scalesWith: "Scales with", requiredAttributes: "Requirements"
+    };
+
+    function label(k) {
+      if (LABELS[k]) return LABELS[k];
+      var s = k.replace(/([A-Z])/g, " $1").trim();
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
 
     function groupOf(it, cat) {
       var key = "";
@@ -506,6 +566,7 @@
         if (typeof v === "string" && v.trim()) {
           key = GROUP_KEYS[i];
           raw = v.trim();
+          if (key === "region") raw = raw.replace(/^Mountaintops of the Giants$/i, "Mountaintop of the Giants");
           break;
         }
       }
@@ -577,6 +638,15 @@
       elList.appendChild(sentinel);
       elCount.textContent = "";
       elTileLabel.textContent = "Loading...";
+      elName.textContent = "Loading…";
+      elName.classList.add("empty");
+      elType.classList.add("d-none");
+      elDesc.classList.add("d-none");
+      elDescHead.classList.add("d-none");
+      elDetails.innerHTML = "";
+      elAttrs.innerHTML = '<div class="attr-empty">&mdash;</div>';
+      elImage.classList.add("d-none");
+      elImgPlaceholder.classList.remove("d-none");
       watch();
     }
 
@@ -654,7 +724,8 @@
           elTileLabel.textContent = "";
           showEntry(null);
         }
-        showError("Could not load data: " + err.message + ". If this mentions CORS or network, press F12 and check the Console.");
+        console.error(err);
+        showError("Couldn't reach the Elden Ring API.");
       } finally {
         if (mySession === session) {
           loading = false;
@@ -674,7 +745,7 @@
       tile.type = "button";
       tile.className = "tile";
       tile.title = it.name || "";
-      tile.setAttribute("aria-pressed", "false");
+      tile.setAttribute("aria-label", it.name || "Unnamed entry");
       if (it.image) {
         var img = document.createElement("img");
         img.src = it.image;
@@ -688,7 +759,23 @@
       } else {
         addFallback(tile, it);
       }
-      tile.onclick = function () { showEntry(index); };
+
+      var cap = document.createElement("span");
+      cap.className = "tile-name";
+      cap.textContent = it.name || "(unnamed)";
+      tile.appendChild(cap);
+
+      tile.onclick = function () {
+        showEntry(index);
+        if (matchMedia("(max-width: 1280px)").matches) {
+          var nameEl = document.getElementById("name");
+          nameEl.scrollIntoView({
+            block: "start",
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+          });
+          nameEl.focus({ preventScroll: true });
+        }
+      };
       tile.onmouseenter = function () { elTileLabel.textContent = it.name || "(unnamed)"; };
       tile.onmouseleave = function () {
         elTileLabel.textContent = activeIndex >= 0 ? (results[activeIndex].it.name || "") : "";
@@ -710,7 +797,8 @@
       for (var k = 0; k < tiles.length; k++) {
         var on = k === activeIndex;
         tiles[k].classList.toggle("active", on);
-        tiles[k].setAttribute("aria-pressed", on ? "true" : "false");
+        if (on) tiles[k].setAttribute("aria-current", "true");
+        else tiles[k].removeAttribute("aria-current");
       }
 
       elDetails.innerHTML = "";
