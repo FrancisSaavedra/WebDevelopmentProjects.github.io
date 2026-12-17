@@ -122,6 +122,37 @@ function cls(extra) {
   return extra ? " " + extra : "";
 }
 
+function kicker(text) {
+  return '<span class="kicker">' + text + '</span>';
+}
+
+function fileCode(key) {
+  var idx = Object.keys(CHARACTERS).indexOf(key) + 1;
+  return ("0" + idx).slice(-2);
+}
+
+function dossier(c, key) {
+  return '<header class="dossier">' +
+    '<div class="dossier-main">' +
+      kicker("Personnel Archive // File " + fileCode(key)) +
+      '<h1 class="dossier-name serif">' + c.name + '</h1>' +
+      '<p class="dossier-epithet serif">' + c.epithet + '</p>' +
+      '<p class="dossier-sub">' + c.subtitle + '</p>' +
+    '</div>' +
+    '<div class="dossier-side">' +
+      kicker("Classification") +
+      '<span class="dossier-role serif">' + c.role.title + '</span>' +
+      '<div class="limit" aria-hidden="true"><span></span><span></span><span></span></div>' +
+    '</div>' +
+  '</header>';
+}
+
+function stagger() {
+  document.querySelectorAll('.card').forEach(function (card, i) {
+    card.style.setProperty('--i', i);
+  });
+}
+
 function media(item, extra, focus) {
   return '<div class="media' + cls(extra) + '"' + (focus ? ' style="--focus: ' + focus + ';"' : '') + '>' +
     '<span class="img-ph">' + item.ph + '</span>' +
@@ -135,8 +166,9 @@ var CARDS = {
     return '<div class="card p-1 h-100 tall t-dark t-hero' + cls(extra) + '">' +
       media(c.portrait, "", c.portrait.focus) +
       '<div class="inner glass">' +
-        '<h1 class="serif hero-name mb-0">' + c.name + '</h1>' +
-        '<div class="accent serif" style="letter-spacing:.08em">' + c.epithet + '</div>' +
+        kicker("Subject // Portrait") +
+        '<h2 class="serif hero-name mb-0">' + c.name + '</h2>' +
+        '<div class="accent serif hero-epithet">' + c.epithet + '</div>' +
         '<small>' + c.subtitle + '</small>' +
       '</div>' +
     '</div>';
@@ -145,12 +177,14 @@ var CARDS = {
   fullArt: function (c, extra) {
     return '<div class="card p-1 h-100 tall t-mako' + cls(extra) + '">' +
       media(c.fullArt, "fit-contain", c.fullArt.focus) +
+      '<span class="chip chip-top">Full Body</span>' +
     '</div>';
   },
 
   role: function (c, extra) {
     return '<div class="card p-1 t-dark' + cls(extra) + '">' +
       '<div class="inner">' +
+        kicker("Appearances") +
         '<div class="fs-5 fw-bold serif">' + c.role.title + '</div>' +
         '<small>' + c.role.list + '</small>' +
       '</div>' +
@@ -168,7 +202,7 @@ var CARDS = {
   stat: function (c, extra) {
     return '<div class="card p-1 t-dark' + cls(extra) + '">' +
       '<div class="inner">' +
-        '<small>' + c.stat.label + '</small>' +
+        kicker(c.stat.label) +
         '<div class="fs-4 fw-bold accent serif">' + c.stat.value + '</div>' +
         '<small>' + c.stat.note + '</small>' +
       '</div>' +
@@ -179,6 +213,7 @@ var CARDS = {
     return '<div class="card p-1 h-100 tall t-mako t-moves t-nova' + cls(extra) + '">' +
       '<img class="nova-circle" data-img="' + c.move.img + '" alt="" aria-hidden="true">' +
       '<div class="inner">' +
+        kicker("Limit Break") +
         '<div class="nova-name serif">' + c.move.name + '</div>' +
         '<div class="nova-sub">' + c.move.sub + '</div>' +
         '<p class="nova-text">' + c.move.text + '</p>' +
@@ -200,6 +235,7 @@ var CARDS = {
     return '<div class="card p-1 h-100 wide t-mako t-fav' + cls(extra) + '">' +
       '<div class="inner">' +
         '<div class="fav-head">' +
+          kicker("Analyst Note") +
           '<div class="quote-mark serif" aria-hidden="true">&ldquo;</div>' +
           '<div class="fw-bold serif mb-2">' + c.favorites.title + '</div>' +
         '</div>' +
@@ -212,6 +248,7 @@ var CARDS = {
     return '<div class="card p-1 h-100 wide t-photo' + cls(extra) + '">' +
       media(c.location, "", c.location.focus) +
       '<div class="inner">' +
+        kicker("Location") +
         '<div class="fs-3 fw-bold serif">' + c.location.name + '</div>' +
         '<small>' + c.location.note + '</small>' +
       '</div>' +
@@ -222,7 +259,7 @@ var CARDS = {
     var u = c.units[i];
     return '<div class="card p-1 unit ' + u.tone + cls(extra) + '">' +
       '<div class="inner">' +
-        '<small>' + u.label + '</small>' +
+        kicker(u.label) +
         '<div class="' + u.valueClass + '">' + u.value + '</div>' +
         (u.note ? '<small>' + u.note + '</small>' : '') +
       '</div>' +
@@ -353,29 +390,41 @@ function renderProfile(characterKey, layoutName) {
 
   if (!character || !parent || !layout) { return; }
 
-  parent.innerHTML = layout(character);
+  document.body.dataset.character = characterKey;
+  parent.innerHTML = dossier(character, characterKey) + layout(character);
   bindImages();
+  stagger();
 }
 
 var PICKER = {
 
   head: function (title, lead) {
     return '<div class="col-12 p-1 pt-2">' +
-      '<h1 class="serif picker-title mb-1">' + title + '</h1>' +
-      '<p class="picker-lead mb-3">' + lead + '</p>' +
+      '<header class="dossier">' +
+        '<div class="dossier-main">' +
+          kicker("Personnel Archive // Selection") +
+          '<h1 class="dossier-name serif">' + title + '</h1>' +
+          '<p class="dossier-sub">' + lead + '</p>' +
+        '</div>' +
+        '<div class="dossier-side">' +
+          kicker("Files") +
+          '<span class="dossier-role serif">03</span>' +
+        '</div>' +
+      '</header>' +
     '</div>';
   },
 
-  card: function (c) {
+  card: function (c, key) {
     return '<div class="col-12 col-md-6 col-lg-4 p-1">' +
       '<a class="card p-1 tall t-dark t-hero picker-card" href="' + c.page + '">' +
         media(c.portrait, "", c.portrait.focus) +
         '<div class="inner glass">' +
+          '<span class="picker-index">FILE ' + fileCode(key) + ' // ' + c.role.title + '</span>' +
           '<h2 class="serif hero-name mb-0">' + c.name + '</h2>' +
-          '<div class="accent serif" style="letter-spacing:.08em">' + c.epithet + '</div>' +
+          '<div class="accent serif hero-epithet">' + c.epithet + '</div>' +
           '<small>' + c.subtitle + '</small>' +
           '<p class="picker-blurb mb-0">' + c.blurb + '</p>' +
-          '<span class="chip picker-chip">View Profile &rarr;</span>' +
+          '<span class="chip picker-chip">Open File &rarr;</span>' +
         '</div>' +
       '</a>' +
     '</div>';
@@ -388,8 +437,9 @@ function renderSelect(title, lead) {
   if (!parent) { return; }
 
   parent.innerHTML = PICKER.head(title, lead) + Object.keys(CHARACTERS).map(function (key) {
-    return PICKER.card(CHARACTERS[key]);
+    return PICKER.card(CHARACTERS[key], key);
   }).join("");
 
   bindImages();
+  stagger();
 }
