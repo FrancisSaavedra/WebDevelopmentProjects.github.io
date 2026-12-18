@@ -45,7 +45,7 @@ var CHARACTERS = {
     page: "cloud.html",
     blurb: "The Buster Sword, Omnislash, and a journey that starts in Midgar.",
     portrait: { img: "../images/cloud-portrait.webp", alt: "Cloud portrait", ph: "images/cloud-portrait<br>(face close-up)", focus: "50% 35%" },
-    fullArt:  { img: "../images/cloud-full-art.webp", alt: "Cloud full art", ph: "images/cloud-full-art<br>(full body)", focus: "50% 10%" },
+    fullArt:  { img: "../images/cloud-full-art.webp", alt: "Cloud full art", ph: "images/full_art<br>(full body)", focus: "50% 10%" },
     role: {
       title: "Protagonist",
       list: "Final Fantasy VII (1997), Final Fantasy VII: Advent Children (2005), Crisis Core: Final Fantasy VII (2007), Final Fantasy VII: Remake (2020), Final Fantasy VII: Rebirth (2024)"
@@ -56,7 +56,7 @@ var CHARACTERS = {
       name: "Omnislash",
       sub: "Final Fantasy VII &middot; Limit Break",
       text: "A storm of finishing strikes.",
-      img: "../images/cloud-omnislash.jpg"
+      img: ""
     },
     landscape: { img: "../images/cloud-landscape.webp", alt: "Landscape", ph: "images/cloud-landscape<br>(wide landscape image)", focus: "50% 40%" },
     favorites: {
@@ -83,7 +83,7 @@ var CHARACTERS = {
     page: "tifa.html",
     blurb: "Premium Heart, Final Heaven, and a bar called Seventh Heaven.",
     portrait: { img: "../images/tifa-portrait.webp", alt: "Tifa portrait", ph: "images/tifa-portrait<br>(face close-up)", focus: "50% 30%" },
-    fullArt:  { img: "../images/tifa-full-art.webp", alt: "Tifa full art", ph: "images/tifa-full-art<br>(full body)", focus: "50% 15%" },
+    fullArt:  { img: "../images/tifa-full-art.webp", alt: "Tifa full art", ph: "images/full_art<br>(full body)", focus: "50% 15%" },
     role: {
       title: "Core Party Member",
       list: "Final Fantasy VII (1997), Final Fantasy VII: Advent Children (2005), Crisis Core: Final Fantasy VII (2007), Final Fantasy VII: Remake (2020), Final Fantasy VII: Rebirth (2024)"
@@ -94,7 +94,7 @@ var CHARACTERS = {
       name: "Final Heaven",
       sub: "Final Fantasy VII &middot; Limit Break",
       text: "One punch, saved for last.",
-      img: "../images/tifa-final-heaven.jpg"
+      img: ""
     },
     landscape: { img: "../images/tifa-landscape.jpg", alt: "Landscape", ph: "images/tifa-landscape<br>(wide landscape image)", focus: "50% 40%" },
     favorites: {
@@ -118,12 +118,8 @@ var CHARACTERS = {
 
 var IMG_EXTS = [".jpg", ".jpeg", ".png", ".webp"];
 
-function cls(extra) {
-  return extra ? " " + extra : "";
-}
-
-function kicker(text) {
-  return '<span class="kicker">' + text + '</span>';
+function arrowIcon() {
+  return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 }
 
 function fileCode(key) {
@@ -131,240 +127,135 @@ function fileCode(key) {
   return ("0" + idx).slice(-2);
 }
 
-function dossier(c, key) {
-  return '<header class="dossier">' +
-    '<div class="dossier-main">' +
-      kicker("Personnel Archive // File " + fileCode(key)) +
-      '<h1 class="dossier-name serif">' + c.name + '</h1>' +
-      '<p class="dossier-epithet serif">' + c.epithet + '</p>' +
-      '<p class="dossier-sub">' + c.subtitle + '</p>' +
-    '</div>' +
-    '<div class="dossier-side">' +
-      kicker("Classification") +
-      '<span class="dossier-role serif">' + c.role.title + '</span>' +
-      '<div class="limit" aria-hidden="true"><span></span><span></span><span></span></div>' +
-    '</div>' +
-  '</header>';
-}
-
-function stagger() {
-  document.querySelectorAll('.card').forEach(function (card, i) {
-    card.style.setProperty('--i', i);
-  });
-}
-
-function media(item, extra, focus) {
-  return '<div class="media' + cls(extra) + '"' + (focus ? ' style="--focus: ' + focus + ';"' : '') + '>' +
+function media(item) {
+  return '<figure class="art">' +
     '<span class="img-ph">' + item.ph + '</span>' +
     '<img data-img="' + item.img + '" alt="' + (item.alt || "") + '">' +
-    '</div>';
+  '</figure>';
 }
 
-var CARDS = {
-
-  hero: function (c, extra) {
-    return '<div class="card p-1 h-100 tall t-dark t-hero' + cls(extra) + '">' +
-      media(c.portrait, "", c.portrait.focus) +
-      '<div class="inner glass">' +
-        kicker("Subject // Portrait") +
-        '<h2 class="serif hero-name mb-0">' + c.name + '</h2>' +
-        '<div class="accent serif hero-epithet">' + c.epithet + '</div>' +
-        '<small>' + c.subtitle + '</small>' +
-      '</div>' +
-    '</div>';
-  },
-
-  fullArt: function (c, extra) {
-    return '<div class="card p-1 h-100 tall t-mako' + cls(extra) + '">' +
-      media(c.fullArt, "fit-contain", c.fullArt.focus) +
-      '<span class="chip chip-top">Full Body</span>' +
-    '</div>';
-  },
-
-  role: function (c, extra) {
-    return '<div class="card p-1 t-dark' + cls(extra) + '">' +
-      '<div class="inner">' +
-        kicker("Appearances") +
-        '<div class="fs-5 fw-bold serif">' + c.role.title + '</div>' +
-        '<small>' + c.role.list + '</small>' +
-      '</div>' +
-    '</div>';
-  },
-
-  weapon: function (c, extra) {
-    return '<div class="card p-1 t-mako' + cls(extra) + '">' +
-      media(c.weapon, c.weapon.mediaClass) +
-      '<span class="weapon-label serif fw-bold fs-6">' + c.weapon.name + '</span>' +
-      '<span class="weapon-sub">' + c.weapon.note + '</span>' +
-    '</div>';
-  },
-
-  stat: function (c, extra) {
-    return '<div class="card p-1 t-dark' + cls(extra) + '">' +
-      '<div class="inner">' +
-        kicker(c.stat.label) +
-        '<div class="fs-4 fw-bold accent serif">' + c.stat.value + '</div>' +
-        '<small>' + c.stat.note + '</small>' +
-      '</div>' +
-    '</div>';
-  },
-
-  move: function (c, extra) {
-    return '<div class="card p-1 h-100 tall t-mako t-moves t-nova' + cls(extra) + '">' +
-      '<img class="nova-circle" data-img="' + c.move.img + '" alt="" aria-hidden="true">' +
-      '<div class="inner">' +
-        kicker("Limit Break") +
-        '<div class="nova-name serif">' + c.move.name + '</div>' +
-        '<div class="nova-sub">' + c.move.sub + '</div>' +
-        '<p class="nova-text">' + c.move.text + '</p>' +
-      '</div>' +
-    '</div>';
-  },
-
-  landscape: function (c, extra) {
-    return '<div class="card p-1 h-100 wide t-photo no-fade' + cls(extra) + '">' +
-      media(c.landscape, "", c.landscape.focus) +
-    '</div>';
-  },
-
-  favorites: function (c, extra) {
-    var quotes = c.favorites.items.map(function (t) {
-      return '<p class="fav-text">' + t + '</p>';
-    }).join("");
-
-    return '<div class="card p-1 h-100 wide t-mako t-fav' + cls(extra) + '">' +
-      '<div class="inner">' +
-        '<div class="fav-head">' +
-          kicker("Analyst Note") +
-          '<div class="quote-mark serif" aria-hidden="true">&ldquo;</div>' +
-          '<div class="fw-bold serif mb-2">' + c.favorites.title + '</div>' +
-        '</div>' +
-        '<div class="fav-list">' + quotes + '</div>' +
-      '</div>' +
-    '</div>';
-  },
-
-  location: function (c, extra) {
-    return '<div class="card p-1 h-100 wide t-photo' + cls(extra) + '">' +
-      media(c.location, "", c.location.focus) +
-      '<div class="inner">' +
-        kicker("Location") +
-        '<div class="fs-3 fw-bold serif">' + c.location.name + '</div>' +
-        '<small>' + c.location.note + '</small>' +
-      '</div>' +
-    '</div>';
-  },
-
-  unit: function (c, i, extra) {
-    var u = c.units[i];
-    return '<div class="card p-1 unit ' + u.tone + cls(extra) + '">' +
-      '<div class="inner">' +
-        kicker(u.label) +
-        '<div class="' + u.valueClass + '">' + u.value + '</div>' +
-        (u.note ? '<small>' + u.note + '</small>' : '') +
-      '</div>' +
-    '</div>';
-  }
-
-};
-
-function col(classes, inner) {
-  return '<div class="' + classes + '">' + inner + '</div>';
+function hero(c, key) {
+  return '<section class="subject-hero" aria-labelledby="subject-name">' +
+    '<div class="subject-copy">' +
+      '<h1 class="subject-name" id="subject-name">' + c.name + '</h1>' +
+      '<p class="subject-epithet">' + c.epithet + '</p>' +
+      '<p class="subject-sub">' + c.subtitle + '</p>' +
+      '<p class="subject-file"><span>File ' + fileCode(key) + '</span> ' + c.role.title + '</p>' +
+    '</div>' +
+    '<figure class="subject-portrait">' +
+      '<span class="img-ph">' + c.portrait.ph + '</span>' +
+      '<img data-img="' + c.portrait.img + '" alt="' + c.portrait.alt + '">' +
+      '<figcaption>Portrait / ' + c.name + '</figcaption>' +
+    '</figure>' +
+  '</section>';
 }
 
-function stack(cards) {
-  return '<div class="row stack">' + cards.map(function (card) {
-    return col("col-12 p-1", card);
-  }).join("") + '</div>';
+function fullArt(c) {
+  return '<article class="piece piece--full-art" data-reveal>' +
+    media(c.fullArt) +
+    '<div class="piece-caption"><span>Full body</span><span>' + c.name + '</span></div>' +
+  '</article>';
 }
 
-function unitsRow(c) {
-  return '<div class="row">' +
-    col("col-6 col-lg-3 p-1", CARDS.unit(c, 0)) +
-    col("col-6 col-lg-3 p-1", CARDS.unit(c, 1)) +
-    col("col-6 col-lg-3 p-1", CARDS.unit(c, 2)) +
-    col("col-6 col-lg-3 p-1", CARDS.unit(c, 3)) +
-  '</div>';
+function rolePiece(c) {
+  return '<article class="piece piece--role" data-reveal>' +
+    '<h2 class="piece-title">Appearances</h2>' +
+    '<p class="piece-value">' + c.role.title + '</p>' +
+    '<p class="piece-copy">' + c.role.list + '</p>' +
+  '</article>';
 }
 
-var LAYOUTS = {
+function statPiece(c) {
+  return '<article class="piece piece--stat" data-reveal>' +
+    '<h2 class="piece-title">' + c.stat.label + '</h2>' +
+    '<p class="piece-value">' + c.stat.value + '</p>' +
+    '<p class="piece-note">' + c.stat.note + '</p>' +
+  '</article>';
+}
 
-  alpha: function (c) {
-    return '<div class="row">' +
-        col("col-12 col-lg-3 p-1", CARDS.hero(c)) +
-        col("col-12 col-sm-6 col-lg-3 p-1", CARDS.fullArt(c)) +
-        col("col-12 col-sm-6 col-lg-3", stack([CARDS.role(c), CARDS.weapon(c), CARDS.stat(c)])) +
-        col("col-12 col-lg-3 p-1", CARDS.move(c)) +
-      '</div>' +
-      '<div class="row">' +
-        col("col-12 col-lg-6 p-1", CARDS.landscape(c)) +
-        col("col-6 col-lg-3 p-1", CARDS.favorites(c)) +
-        col("col-6 col-lg-3 p-1", CARDS.location(c)) +
-      '</div>' +
-      unitsRow(c);
-  },
+function weaponPiece(c) {
+  return '<article class="piece piece--weapon" data-reveal>' +
+    '<h2 class="piece-title">Weapon</h2>' +
+    '<p class="piece-value">' + c.weapon.name + '</p>' +
+    '<p class="piece-note">' + c.weapon.note + '</p>' +
+    media(c.weapon) +
+  '</article>';
+}
 
-  beta: function (c) {
-    return '<div class="row">' +
-        col("col-12 col-lg-6 p-1", CARDS.hero(c)) +
-        col("col-12 col-sm-6 col-lg-3", stack([CARDS.role(c), CARDS.stat(c)])) +
-        col("col-12 col-sm-6 col-lg-3 p-1", CARDS.move(c)) +
-      '</div>' +
-      '<div class="row">' +
-        col("col-12 col-sm-4 p-1", CARDS.fullArt(c)) +
-        col("col-12 col-sm-4 p-1", CARDS.weapon(c, "h-100 wide")) +
-        col("col-12 col-sm-4 p-1", CARDS.location(c)) +
-      '</div>' +
-      '<div class="row">' +
-        col("col-12 col-lg-8 p-1", CARDS.landscape(c)) +
-        col("col-12 col-lg-4 p-1", CARDS.favorites(c)) +
-      '</div>' +
-      unitsRow(c);
-  },
+function movePiece(c) {
+  var art = c.move.img
+    ? '<div class="move-art" aria-hidden="true"><img data-img="' + c.move.img + '" alt=""></div>'
+    : "";
+  return '<article class="piece piece--move" data-reveal>' +
+    '<h2 class="piece-title">Limit break</h2>' +
+    '<p class="piece-value">' + c.move.name + '</p>' +
+    '<p class="piece-note">' + c.move.sub + '</p>' +
+    '<p class="piece-copy">' + c.move.text + '</p>' +
+    art +
+  '</article>';
+}
 
-  gamma: function (c) {
-    return '<div class="row">' +
-        col("col-12 col-sm-6 col-lg-3 p-1", CARDS.hero(c)) +
-        col("col-12 col-sm-6 col-lg-3 p-1", CARDS.fullArt(c)) +
-        col("col-12 col-sm-6 col-lg-3 p-1", CARDS.move(c)) +
-        col("col-12 col-sm-6 col-lg-3", stack([CARDS.weapon(c), CARDS.stat(c)])) +
-      '</div>' +
-      '<div class="row">' +
-        col("col-12 col-lg-4 p-1", CARDS.role(c, "h-100 wide")) +
-        col("col-12 col-lg-4 p-1", CARDS.landscape(c)) +
-        col("col-12 col-lg-4 p-1", CARDS.location(c)) +
-      '</div>' +
-      '<div class="row">' +
-        col("col-12 p-1", CARDS.favorites(c, "spread")) +
-      '</div>' +
-      unitsRow(c);
-  }
+function landscapePiece(c) {
+  return '<article class="piece piece--landscape" data-reveal>' +
+    media(c.landscape) +
+    '<p class="piece-caption">Environment study</p>' +
+  '</article>';
+}
 
-};
+function favoritesPiece(c) {
+  var quotes = c.favorites.items.map(function (text) {
+    return '<li>' + text + '</li>';
+  }).join("");
+  return '<article class="piece piece--favorites" data-reveal>' +
+    '<h2 class="piece-title">Analyst note</h2>' +
+    '<p class="piece-value">' + c.favorites.title + '</p>' +
+    '<ul class="favorite-list">' + quotes + '</ul>' +
+  '</article>';
+}
 
-function bindImages() {
-  document.querySelectorAll('img[data-img]').forEach(function (img) {
+function locationPiece(c) {
+  return '<article class="piece piece--location" data-reveal>' +
+    '<h2 class="piece-title">Location</h2>' +
+    '<p class="piece-value">' + c.location.name + '</p>' +
+    '<p class="piece-note">' + c.location.note + '</p>' +
+    media(c.location) +
+  '</article>';
+}
+
+function unitsPiece(c) {
+  var units = c.units.map(function (unit) {
+    return '<div class="unit">' +
+      '<dt>' + unit.label + '</dt>' +
+      '<dd>' + unit.value + (unit.note ? '<small>' + unit.note + '</small>' : '') + '</dd>' +
+    '</div>';
+  }).join("");
+  return '<article class="piece piece--units" data-reveal>' +
+    '<h2 class="piece-title">File details</h2>' +
+    '<dl class="unit-grid">' + units + '</dl>' +
+  '</article>';
+}
+
+function bindImages(scope) {
+  scope.querySelectorAll("img[data-img]").forEach(function (img) {
     var src = img.dataset.img;
     if (!src) return;
 
     img.loading = "lazy";
     img.decoding = "async";
+    var ph = img.parentNode.querySelector(".img-ph");
 
-    var ph = img.parentNode.querySelector('.img-ph');
-    var fail = function () {
+    function fail() {
       img.remove();
       if (ph) {
         ph.textContent = "Artwork unavailable";
         ph.classList.add("is-missing");
       }
-    };
+    }
 
     img.onload = function () {
-      if (ph) { ph.remove(); }
+      if (ph) ph.remove();
     };
 
-    // If the path already has an extension, use it.
-    // Otherwise fallback to the multi-extension search.
     if (src.match(/\.(jpg|jpeg|png|webp|svg)$/i)) {
       img.onerror = fail;
       img.src = src;
@@ -372,11 +263,8 @@ function bindImages() {
       var i = 0;
       img.onerror = function () {
         i += 1;
-        if (i < IMG_EXTS.length) {
-          img.src = src + IMG_EXTS[i];
-        } else {
-          fail();
-        }
+        if (i < IMG_EXTS.length) img.src = src + IMG_EXTS[i];
+        else fail();
       };
       img.src = src + IMG_EXTS[0];
     }
@@ -386,60 +274,57 @@ function bindImages() {
 function renderProfile(characterKey, layoutName) {
   var character = CHARACTERS[characterKey];
   var parent = document.getElementById("parent");
-  var layout = LAYOUTS[layoutName];
-
-  if (!character || !parent || !layout) { return; }
+  if (!character || !parent) return;
 
   document.body.dataset.character = characterKey;
-  parent.innerHTML = dossier(character, characterKey) + layout(character);
-  bindImages();
-  stagger();
+  document.body.dataset.layout = layoutName || "alpha";
+
+  parent.innerHTML = hero(character, characterKey) +
+    '<section class="dossier-grid" aria-label="' + character.name + ' dossier">' +
+      fullArt(character) +
+      rolePiece(character) +
+      statPiece(character) +
+      weaponPiece(character) +
+      movePiece(character) +
+      landscapePiece(character) +
+      favoritesPiece(character) +
+      locationPiece(character) +
+      unitsPiece(character) +
+    '</section>';
+
+  bindImages(parent);
+  window.FRSMotion?.observe(parent);
 }
-
-var PICKER = {
-
-  head: function (title, lead) {
-    return '<div class="col-12 p-1 pt-2">' +
-      '<header class="dossier">' +
-        '<div class="dossier-main">' +
-          kicker("Personnel Archive // Selection") +
-          '<h1 class="dossier-name serif">' + title + '</h1>' +
-          '<p class="dossier-sub">' + lead + '</p>' +
-        '</div>' +
-        '<div class="dossier-side">' +
-          kicker("Files") +
-          '<span class="dossier-role serif">03</span>' +
-        '</div>' +
-      '</header>' +
-    '</div>';
-  },
-
-  card: function (c, key) {
-    return '<div class="col-12 col-md-6 col-lg-4 p-1">' +
-      '<a class="card p-1 tall t-dark t-hero picker-card" href="' + c.page + '">' +
-        media(c.portrait, "", c.portrait.focus) +
-        '<div class="inner glass">' +
-          '<span class="picker-index">FILE ' + fileCode(key) + ' // ' + c.role.title + '</span>' +
-          '<h2 class="serif hero-name mb-0">' + c.name + '</h2>' +
-          '<div class="accent serif hero-epithet">' + c.epithet + '</div>' +
-          '<small>' + c.subtitle + '</small>' +
-          '<p class="picker-blurb mb-0">' + c.blurb + '</p>' +
-          '<span class="chip picker-chip">Open File &rarr;</span>' +
-        '</div>' +
-      '</a>' +
-    '</div>';
-  }
-
-};
 
 function renderSelect(title, lead) {
   var parent = document.getElementById("parent");
-  if (!parent) { return; }
+  if (!parent) return;
 
-  parent.innerHTML = PICKER.head(title, lead) + Object.keys(CHARACTERS).map(function (key) {
-    return PICKER.card(CHARACTERS[key], key);
+  var accents = { sephiroth: "#e07a84", cloud: "#43f5c8", tifa: "#f2a65a" };
+
+  var cards = Object.keys(CHARACTERS).map(function (key) {
+    var c = CHARACTERS[key];
+    return '<a class="character-card" href="' + c.page + '" style="--card-accent:' + accents[key] + '" data-reveal>' +
+      '<figure class="character-media">' +
+        '<span class="img-ph">' + c.portrait.ph + '</span>' +
+        '<img data-img="' + c.portrait.img + '" alt="' + c.portrait.alt + '">' +
+      '</figure>' +
+      '<div class="character-copy">' +
+        '<p class="character-file"><span>File ' + fileCode(key) + '</span> / ' + c.role.title + '</p>' +
+        '<h2 class="character-name">' + c.name + '</h2>' +
+        '<p class="character-epithet">' + c.epithet + '</p>' +
+        '<p class="character-blurb">' + c.blurb + '</p>' +
+        '<span class="character-open">Open dossier ' + arrowIcon() + '</span>' +
+      '</div>' +
+    '</a>';
   }).join("");
 
-  bindImages();
-  stagger();
+  parent.innerHTML = '<header class="picker-hero">' +
+      '<h1 class="display picker-title">' + title + '</h1>' +
+      '<p class="picker-lead">' + lead + '</p>' +
+    '</header>' +
+    '<div class="character-list">' + cards + '</div>';
+
+  bindImages(parent);
+  window.FRSMotion?.observe(parent);
 }

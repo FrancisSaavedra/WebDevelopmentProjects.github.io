@@ -1,57 +1,43 @@
 <!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090b">
   <meta name="description" content="Final Fantasy VII character profiles by Francis R. Saavedra: Sephiroth, Cloud and Tifa.">
   <title>Game Profiles - Select a Character</title>
   <link rel="icon" type="image/svg+xml" href="../images/logo.svg">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
-    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/chrome.css">
   <link rel="stylesheet" href="assets/profile.css">
 </head>
-
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <nav class="site-nav">
-    <a class="site-brand-link" data-portfolio-link href="#" aria-label="FRS - back to portfolio">
-      <img class="site-logo" src="../images/logo.svg" alt="FRS logo">
-      <span class="site-brand serif">FRS</span>
+  <header class="chrome-nav">
+    <a class="chrome-brand" href="../index.html">
+      <img src="../images/logo.svg" alt="" width="30" height="30">
+      <span><strong>Francis R. Saavedra</strong><small>Game profiles</small></span>
     </a>
-    <span class="site-crumb d-none d-sm-inline">Hobbies &rsaquo; Game Profiles</span>
-    <a class="site-back" data-portfolio-link href="#">&larr; Back to Portfolio</a>
-  </nav>
+    <nav class="chrome-nav-links" aria-label="Section">
+      <a class="chrome-link chrome-link--archive" href="../index.html">Archive</a>
+      <a class="chrome-link" href="https://francissaavedra.github.io/">Portfolio
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+    </nav>
+  </header>
 
-  <div class="container-fluid p-3 bento-panel">
-
-    <div class="row" id="parent"></div>
-
+  <main class="dossier-shell" id="main">
+    <div id="parent"></div>
     <p class="footnote">Fan-made work in progress &middot; Characters and artwork &copy; Square Enix.</p>
-  </div>
+  </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
-    crossorigin="anonymous"></script>
-
-  <script>
-    var PORTFOLIO_URL = "https://francissaavedra.github.io/";
-
-    document.querySelectorAll('[data-portfolio-link]').forEach(function (a) {
-      a.href = PORTFOLIO_URL;
-    });
-  </script>
-
+  <script src="../assets/chrome.js"></script>
   <script src="assets/profile.js"></script>
   <script>
     renderSelect(
       "Game Profiles",
-      "Pick a character. Same card set for everyone - only the bento grid changes."
+      "Pick a character. The same archive system, rearranged for each one."
     );
   </script>
 </body>
-
 </html>

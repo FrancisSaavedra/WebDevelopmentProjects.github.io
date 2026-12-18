@@ -6,650 +6,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Elden Ring Codex | Bosses, weapons and items browser</title>
   <meta name="description" content="A fan-made Elden Ring codex: browse bosses, weapons, armor and items from the Elden Ring Fan API.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
-    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-  <style>
-    :root {
-      --ink: #0b0906;
-      --ink-2: #14100a;
-      --panel: rgba(20, 16, 11, .78);
-      --panel-solid: #17130d;
-      --edge: rgba(200, 169, 106, .32);
-      --edge-strong: rgba(230, 207, 149, .8);
-      --gold: #c8a96a;
-      --gold-bright: #e6cf95;
-      --cream: #e9dfc6;
-      --dim: #94886c;
-      --red: #b4573f;
-      --display: "Cinzel", Georgia, serif;
-      --body: "EB Garamond", Georgia, serif;
-      --ease: cubic-bezier(.23, 1, .32, 1);
-    }
-
-    * { box-sizing: border-box; }
-
-    html { color-scheme: dark; }
-
-    body {
-      font-family: var(--body);
-      font-weight: 500;
-      font-size: 1.15rem;
-      color: var(--cream);
-      margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(1200px 700px at 12% 6%, rgba(120, 96, 52, .22), transparent 60%),
-        radial-gradient(900px 600px at 88% 18%, rgba(90, 70, 40, .18), transparent 60%),
-        radial-gradient(1000px 800px at 50% 120%, rgba(60, 48, 30, .5), transparent 60%),
-        linear-gradient(180deg, #17130d, var(--ink) 60%);
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(circle at 6% 42%, transparent 0 248px, rgba(200, 169, 106, .05) 249px 250px, transparent 251px 328px, rgba(200, 169, 106, .04) 329px 330px, transparent 331px);
-      opacity: .7;
-    }
-
-    .stage { position: relative; z-index: 1; max-width: 1500px; margin: 0 auto; padding: 24px 36px 44px; }
-
-    :where(a, button, input, select):focus-visible {
-      outline: 2px solid var(--edge-strong);
-      outline-offset: 3px;
-    }
-
-    /* ------------------------------------------------------------ masthead */
-
-    .masthead {
-      position: relative;
-      padding: 18px 0 26px;
-      margin-bottom: 26px;
-      border-bottom: 1px solid var(--edge);
-      text-align: center;
-      animation: rise .5s var(--ease) both;
-    }
-
-    .masthead-ornament {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-
-    .masthead-ornament::before,
-    .masthead-ornament::after {
-      content: "";
-      width: min(170px, 24vw);
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--edge));
-    }
-
-    .masthead-ornament::after { transform: scaleX(-1); }
-
-    .rune {
-      position: relative;
-      width: 10px;
-      height: 10px;
-      border: 1px solid var(--gold);
-      transform: rotate(45deg);
-    }
-
-    .rune::after { content: ""; position: absolute; inset: 3px; background: var(--gold); }
-
-    .eyebrow {
-      margin: 0 0 10px;
-      font-family: var(--body);
-      font-size: .92rem;
-      font-style: italic;
-      letter-spacing: .04em;
-      color: var(--dim);
-    }
-
-    .menu-title {
-      margin: 0;
-      font-family: var(--display);
-      font-size: clamp(1.8rem, 4vw, 3rem);
-      font-weight: 600;
-      line-height: 1.1;
-      letter-spacing: .08em;
-      color: var(--gold-bright);
-    }
-
-    .menu-sub {
-      margin: .55rem 0 0;
-      font-size: 1.1rem;
-      font-style: italic;
-      color: var(--cream);
-      opacity: .82;
-    }
-
-    .codex-back {
-      position: absolute;
-      top: 0;
-      right: 0;
-      padding: .55rem .9rem;
-      border: 1px solid var(--edge);
-      color: var(--gold);
-      font-family: var(--display);
-      font-size: .66rem;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-      text-decoration: none;
-      white-space: nowrap;
-      transition: color .18s var(--ease), border-color .18s var(--ease), background .18s var(--ease);
-    }
-
-    .codex-back:hover { color: var(--cream); border-color: var(--edge-strong); background: rgba(200, 169, 106, .1); }
-
-    /* -------------------------------------------------------------- layout */
-
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
-      gap: 40px;
-      align-items: start;
-    }
-
-    .panel {
-      position: relative;
-      background: linear-gradient(180deg, rgba(24, 19, 13, .86), rgba(13, 10, 7, .93));
-      border: 1px solid var(--edge);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
-    }
-
-    .index-col {
-      position: sticky;
-      top: 16px;
-      animation: rise .5s var(--ease) .05s both;
-    }
-
-    .index-col::before,
-    .index-col::after {
-      content: "";
-      position: absolute;
-      width: 26px;
-      height: 26px;
-      border: 2px solid var(--gold);
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .index-col::before { top: -6px; left: -6px; border-right: 0; border-bottom: 0; }
-    .index-col::after { bottom: -6px; right: -6px; border-left: 0; border-top: 0; }
-
-    /* --------------------------------------------------------------- index */
-
-    .filter-bar {
-      display: grid;
-      gap: 14px;
-      padding: 18px;
-      border-bottom: 1px solid var(--edge);
-      background: linear-gradient(180deg, rgba(200, 169, 106, .08), transparent);
-    }
-
-    .field-label {
-      display: block;
-      margin-bottom: 6px;
-      font-family: var(--display);
-      font-size: .72rem;
-      letter-spacing: .2em;
-      text-transform: uppercase;
-      color: var(--dim);
-    }
-
-    .em-select, .em-input {
-      width: 100%;
-      background: rgba(8, 6, 4, .6);
-      border: 1px solid var(--edge);
-      border-radius: 0;
-      color: var(--cream);
-      font-family: var(--body);
-      font-weight: 600;
-      font-size: 1.1rem;
-      padding: 10px 12px;
-      transition: border-color .18s var(--ease), background .18s var(--ease);
-    }
-
-    .em-select option { background: var(--panel-solid); }
-    .em-select:hover, .em-input:hover { border-color: rgba(230, 207, 149, .55); }
-    .em-select:focus, .em-input:focus { outline: 0; border-color: var(--edge-strong); background: rgba(8, 6, 4, .85); }
-    .em-input::placeholder { color: var(--dim); font-style: italic; }
-
-    .search-row { display: flex; gap: 8px; }
-    .search-wrap { position: relative; flex: 1 1 auto; display: flex; }
-    .search-wrap .em-input { padding-right: 42px; }
-
-    .clear-btn {
-      position: absolute;
-      right: 4px;
-      top: 50%;
-      width: 32px;
-      height: 32px;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      color: var(--dim);
-      font-size: 1.5rem;
-      line-height: 1;
-      cursor: pointer;
-      transform: translateY(-50%);
-    }
-
-    .clear-btn:hover { color: var(--gold-bright); }
-
-    .em-btn {
-      min-height: 44px;
-      padding: 0 18px;
-      font-family: var(--display);
-      font-size: .7rem;
-      font-weight: 600;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-      color: var(--gold-bright);
-      background: transparent;
-      border: 1px solid var(--edge-strong);
-      border-radius: 0;
-      cursor: pointer;
-      transition: background .18s var(--ease), color .18s var(--ease), border-color .18s var(--ease);
-    }
-
-    .em-btn:hover { background: rgba(200, 169, 106, .16); color: #fff; }
-    .em-btn:disabled { opacity: .5; cursor: not-allowed; }
-
-    .reset-btn {
-      justify-self: start;
-      padding: 0;
-      border: 0;
-      background: none;
-      color: var(--dim);
-      font-family: var(--display);
-      font-size: .72rem;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-      text-decoration: underline;
-      text-underline-offset: 4px;
-      cursor: pointer;
-    }
-
-    .reset-btn:hover { color: var(--gold); }
-
-    .tile-label {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 14px 18px 12px;
-      border-bottom: 1px solid var(--edge);
-      font-family: var(--display);
-      font-size: .95rem;
-      letter-spacing: .1em;
-      color: var(--gold-bright);
-      background: linear-gradient(90deg, rgba(200, 169, 106, .12), transparent 70%);
-    }
-
-    #tileLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-    .tile-label #count {
-      color: var(--dim);
-      font-size: .76rem;
-      letter-spacing: .08em;
-      white-space: nowrap;
-    }
-
-    .tile-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      padding: 16px;
-      min-height: 320px;
-      max-height: calc(100vh - 430px);
-      overflow-y: auto;
-      overflow-x: hidden;
-      scrollbar-width: thin;
-      scrollbar-color: var(--edge) transparent;
-    }
-
-    .tile-grid::-webkit-scrollbar { width: 8px; }
-    .tile-grid::-webkit-scrollbar-track { background: rgba(0, 0, 0, .3); }
-    .tile-grid::-webkit-scrollbar-thumb { background: var(--edge); }
-
-    .tile {
-      position: relative;
-      aspect-ratio: 1;
-      padding: 0;
-      font: inherit;
-      color: inherit;
-      appearance: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 38%, #2c2619, #100d08);
-      border: 1px solid rgba(200, 169, 106, .22);
-      cursor: pointer;
-      transition: transform .18s var(--ease), border-color .18s var(--ease), background .18s var(--ease);
-    }
-
-    .tile img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: 6px;
-      transition: transform .35s var(--ease);
-    }
-
-    .tile .fallback { color: var(--dim); font-size: 2.2rem; font-family: var(--display); }
-
-    .tile-name {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 1.6rem .4rem .3rem;
-      background: linear-gradient(to top, rgba(0, 0, 0, .88), transparent);
-      color: var(--cream);
-      font-family: var(--display);
-      font-size: .72rem;
-      line-height: 1.2;
-      letter-spacing: .04em;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      pointer-events: none;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .tile:hover {
-        border-color: var(--gold);
-        background: radial-gradient(circle at 50% 38%, #453c28, #1b160e);
-        transform: translateY(-2px);
-      }
-
-      .tile:hover img { transform: scale(1.06); }
-    }
-
-    .tile.active {
-      border-color: var(--gold-bright);
-      background: radial-gradient(circle at 50% 38%, #51462d, #221c11);
-      box-shadow: inset 0 0 0 1px rgba(230, 207, 149, .35);
-    }
-
-    .tile.active::after {
-      content: "";
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 7px;
-      height: 7px;
-      background: var(--gold-bright);
-      transform: rotate(45deg);
-    }
-
-    .tile-empty {
-      grid-column: 1 / -1;
-      padding: 24px;
-      color: var(--dim);
-      text-align: center;
-      font-style: italic;
-    }
-
-    .sentinel {
-      grid-column: 1 / -1;
-      min-height: 28px;
-      padding: 4px;
-      text-align: center;
-      color: var(--dim);
-      font-family: var(--display);
-      font-size: .72rem;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-    }
-
-    /* --------------------------------------------------------------- entry */
-
-    .entry-col { min-width: 0; scroll-margin-top: 16px; }
-
-    .entry-sheet {
-      position: relative;
-      padding: 26px 26px 30px;
-      background: linear-gradient(180deg, rgba(22, 17, 11, .78), rgba(10, 8, 5, .9));
-      border: 1px solid var(--edge);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, .55);
-      animation: rise .5s var(--ease) .12s both;
-    }
-
-    .entry-sheet::before {
-      content: "";
-      position: absolute;
-      inset: 7px;
-      border: 1px solid rgba(200, 169, 106, .1);
-      pointer-events: none;
-    }
-
-    .entry-hero {
-      display: grid;
-      grid-template-columns: 160px minmax(0, 1fr);
-      gap: 24px;
-      align-items: center;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--edge);
-    }
-
-    .img-box {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      aspect-ratio: 1;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 40%, #3a3324, #120f09);
-      border: 1px solid var(--edge-strong);
-      box-shadow: inset 0 0 28px rgba(0, 0, 0, .55);
-    }
-
-    .img-box::before {
-      content: "";
-      position: absolute;
-      inset: 6px;
-      border: 1px solid rgba(200, 169, 106, .18);
-      pointer-events: none;
-    }
-
-    .img-box img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
-
-    .placeholder { width: 56px; height: 56px; color: var(--dim); }
-
-    .item-name {
-      margin: .2rem 0 0;
-      font-family: var(--display);
-      font-size: clamp(1.6rem, 3vw, 2.4rem);
-      font-weight: 600;
-      line-height: 1.1;
-      letter-spacing: .02em;
-      color: var(--cream);
-    }
-
-    .item-name.empty { color: var(--dim); }
-    .item-name:focus { outline: none; }
-    .item-name:focus-visible { outline: 2px solid var(--edge-strong); outline-offset: 4px; }
-
-    .item-sub {
-      margin: 0 0 8px;
-      font-family: var(--display);
-      font-size: .7rem;
-      letter-spacing: .2em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-
-    .entry-rule {
-      height: 1px;
-      margin: 14px 0 10px;
-      background: linear-gradient(90deg, var(--edge-strong), transparent);
-    }
-
-    .entry-hint { margin: 0; color: var(--dim); font-style: italic; font-size: 1rem; }
-
-    .ledger {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 24px;
-    }
-
-    .stat-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 7px 2px;
-      border-bottom: 1px dotted rgba(200, 169, 106, .22);
-      font-size: 1.02rem;
-    }
-
-    .stat-row .k { color: var(--cream); text-transform: capitalize; }
-    .stat-row .v { color: var(--gold); text-align: right; word-break: break-word; }
-
-    .sec-head {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 22px 0 10px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--edge);
-      font-family: var(--display);
-      font-size: .78rem;
-      font-weight: 600;
-      letter-spacing: .22em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-
-    .sec-head::before {
-      content: "";
-      flex: 0 0 auto;
-      width: 6px;
-      height: 6px;
-      background: var(--gold);
-      transform: rotate(45deg);
-    }
-
-    .item-desc { padding: 0 2px; color: #d4c9ab; font-size: 1.08rem; line-height: 1.55; }
-
-    .attr-panel { margin-top: 24px; padding: 14px 16px 16px; background: rgba(8, 6, 4, .35); }
-    .attr-panel .sec-head { margin-top: 0; }
-
-    .attr-row {
-      display: grid;
-      grid-template-columns: minmax(90px, 150px) minmax(0, 1fr);
-      gap: 12px;
-      padding: 6px 0;
-      border-bottom: 1px dotted rgba(200, 169, 106, .18);
-    }
-
-    .attr-row .k {
-      font-family: var(--display);
-      font-size: .7rem;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      color: var(--dim);
-    }
-
-    .attr-row .v { color: var(--cream); font-size: 1rem; word-break: break-word; }
-    .attr-empty { color: var(--dim); font-style: italic; }
-
-    .alert-em {
-      display: none;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 20px;
-      padding: 10px 12px;
-      background: rgba(180, 87, 63, .14);
-      border: 1px solid var(--red);
-      color: #f0c9bd;
-    }
-
-    .alert-em.show { display: flex; }
-
-    .codex-foot {
-      margin-top: 32px;
-      padding-top: 16px;
-      border-top: 1px solid var(--edge);
-      text-align: center;
-      color: var(--dim);
-      font-size: .92rem;
-      font-style: italic;
-    }
-
-    .codex-foot p { margin: 0; }
-    .codex-foot a { color: var(--gold); text-decoration: none; border-bottom: 1px solid transparent; }
-    .codex-foot a:hover { border-bottom-color: var(--gold); }
-
-    /* --------------------------------------------------------------- motion */
-
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: none; }
-    }
-
-    /* ----------------------------------------------------------- responsive */
-
-    @media (max-width: 1180px) {
-      .layout { grid-template-columns: 1fr; gap: 28px; }
-      .index-col { position: static; }
-      .tile-grid { grid-template-columns: repeat(5, 1fr); max-height: none; overflow: visible; min-height: 0; }
-    }
-
-    @media (max-width: 900px) {
-      .tile-grid { grid-template-columns: repeat(4, 1fr); }
-    }
-
-    @media (max-width: 760px) {
-      .stage { padding: 20px 18px 36px; }
-      .entry-hero { grid-template-columns: 120px minmax(0, 1fr); gap: 16px; }
-    }
-
-    @media (max-width: 620px) {
-      .stage { padding: 16px 12px 28px; }
-      .masthead { padding: 14px 0 20px; }
-      .menu-title { font-size: 1.5rem; }
-      .menu-sub { font-size: 1rem; }
-      .codex-back { position: static; display: inline-block; margin-top: 14px; }
-      .entry-sheet { padding: 16px; }
-      .entry-hero { grid-template-columns: 1fr; gap: 14px; }
-      .img-box { max-width: 180px; margin: 0 auto; }
-      .entry-heading { text-align: center; }
-      .entry-rule { margin-left: auto; margin-right: auto; }
-      .tile-grid { grid-template-columns: repeat(2, 1fr); }
-      .ledger { grid-template-columns: 1fr; }
-      .search-row { flex-wrap: wrap; }
-      .em-btn { flex: 1 1 auto; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .masthead, .index-col, .entry-sheet { animation: none; }
-      .tile, .tile img { transition: none; }
-      .tile:hover { transform: none; }
-    }
-  </style>
+  <link rel="icon" type="image/svg+xml" href="../images/logo.svg">
+  <link rel="stylesheet" href="../assets/chrome.css">
+  <link rel="stylesheet" href="assets/codex.css">
 </head>
 
-<body>
+<body class="codex-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="chrome-nav">
+    <a class="chrome-brand" href="../index.html">
+      <img src="../images/logo.svg" alt="" width="30" height="30">
+      <span><strong>Francis R. Saavedra</strong><small>Elden Ring Codex</small></span>
+    </a>
+    <nav class="chrome-nav-links" aria-label="Codex">
+      <a class="chrome-link" href="../index.html">Archive</a>
+      <a class="chrome-link" href="https://francissaavedra.github.io/">Portfolio
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+    </nav>
+  </header>
   <div class="stage">
     <header class="masthead">
-      <div class="masthead-ornament" aria-hidden="true"><span class="rune"></span></div>
-      <p class="eyebrow">The Lands Between &middot; A Field Ledger</p>
-      <h1 class="menu-title">Elden Ring Codex</h1>
-      <p class="menu-sub">Bosses, armaments, relics and rites, gathered in one place.</p>
-      <a class="codex-back" href="https://francissaavedra.github.io/">&larr; Portfolio</a>
+      <div>
+        <div class="masthead-title">
+          <span class="rune" aria-hidden="true"></span>
+          <h1 class="menu-title">Elden Ring Codex</h1>
+        </div>
+        <p class="menu-sub">Bosses, armaments, relics and rites, gathered in one place.</p>
+      </div>
+      <p class="masthead-note">Live index<br>Elden Ring Fan API</p>
     </header>
 
-    <main class="layout">
+    <main class="layout" id="main">
       <section class="panel index-col" aria-label="Codex index">
         <div class="filter-bar">
           <div class="field">
@@ -673,7 +62,7 @@
             </select>
           </div>
 
-          <div class="field d-none" id="subField">
+          <div class="field is-hidden" id="subField">
             <label class="field-label" for="subCategory">Realm</label>
             <select class="em-select" id="subCategory" onchange="applyFilter()"></select>
           </div>
@@ -684,7 +73,9 @@
               <div class="search-wrap">
                 <input type="text" class="em-input" id="searchInput" placeholder="Malenia, Blade of Miquella&hellip;"
                   aria-label="Search entries by name" autocomplete="off">
-                <button class="clear-btn" id="clearSearch" type="button" aria-label="Clear search" hidden>&times;</button>
+                <button class="clear-btn" id="clearSearch" type="button" aria-label="Clear search" hidden>
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                </button>
               </div>
               <button class="em-btn" id="searchBtn" type="button" onclick="getEntry()">Seek</button>
             </div>
@@ -701,7 +92,7 @@
         <article class="entry-sheet">
           <div class="entry-hero">
             <div class="img-box" id="imgContainer">
-              <img id="image" alt="" class="d-none" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+              <img id="image" alt="" class="is-hidden" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
               <span class="placeholder" id="imgPlaceholder" aria-hidden="true">
                 <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
                   <circle cx="32" cy="32" r="17"></circle>
@@ -711,10 +102,10 @@
               </span>
             </div>
             <div class="entry-heading">
-              <div class="item-sub d-none" id="type"></div>
+              <div class="item-sub is-hidden" id="type"></div>
               <h2 class="item-name empty" id="name" aria-live="polite" tabindex="-1">
-                <span class="spinner-border spinner-border-sm text-secondary" role="status">
-                  <span class="visually-hidden">Loading...</span>
+                <span class="codex-spinner" role="status">
+                  <span class="sr-only">Loading...</span>
                 </span>
               </h2>
               <div class="entry-rule" aria-hidden="true"></div>
@@ -722,11 +113,11 @@
             </div>
           </div>
 
-          <h2 class="sec-head d-none" id="statsHead">Marks</h2>
+          <h2 class="sec-head is-hidden" id="statsHead">Marks</h2>
           <div id="details" class="ledger"></div>
 
-          <h2 class="sec-head d-none" id="descHead">Lore</h2>
-          <div class="item-desc d-none" id="desc"></div>
+          <h2 class="sec-head is-hidden" id="descHead">Lore</h2>
+          <div class="item-desc is-hidden" id="desc"></div>
 
           <div class="alert-em" id="error" role="alert"></div>
 
@@ -887,8 +278,8 @@
       elSub.add(new Option("All", ""));
       groupList.forEach(function (name) { elSub.add(new Option(name, name)); });
       elSub.value = subFilter;
-      elSub.classList.toggle("d-none", groupList.length === 0);
-      elSubField.classList.toggle("d-none", groupList.length === 0);
+      elSub.classList.toggle("is-hidden", groupList.length === 0);
+      elSubField.classList.toggle("is-hidden", groupList.length === 0);
     }
 
     function registerGroup(g) {
@@ -940,18 +331,18 @@
       elList.appendChild(sentinel);
       elCount.textContent = "";
       elTileLabel.textContent = "Loading...";
-      elName.textContent = "Loadingâ€¦";
+      elName.textContent = "Loading...";
       elName.classList.add("empty");
-      elType.classList.add("d-none");
-      elDesc.classList.add("d-none");
-      elDescHead.classList.add("d-none");
+      elType.classList.add("is-hidden");
+      elDesc.classList.add("is-hidden");
+      elDescHead.classList.add("is-hidden");
       elDetails.innerHTML = "";
       elAttrs.innerHTML = '<div class="attr-empty">&mdash;</div>';
-      elImage.classList.add("d-none");
-      elImgPlaceholder.classList.remove("d-none");
-      elStatsHead.classList.add("d-none");
-      elAttrPanel.classList.add("d-none");
-      elHint.classList.remove("d-none");
+      elImage.classList.add("is-hidden");
+      elImgPlaceholder.classList.remove("is-hidden");
+      elStatsHead.classList.add("is-hidden");
+      elAttrPanel.classList.add("is-hidden");
+      elHint.classList.remove("is-hidden");
       elEntryCol.setAttribute("aria-busy", "true");
       watch();
     }
@@ -1098,7 +489,8 @@
     function addFallback(tile, it) {
       var f = document.createElement("span");
       f.className = "fallback";
-      f.textContent = (it.name || "?").charAt(0).toUpperCase();
+      f.setAttribute("aria-hidden", "true");
+      f.innerHTML = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="32" cy="32" r="18"/><path d="M32 14v10M32 40v10M14 32h10M40 32h10"/><circle cx="32" cy="32" r="3" fill="currentColor" stroke="none"/></svg>';
       tile.appendChild(f);
     }
 
@@ -1117,20 +509,20 @@
       if (i === null) {
         elName.textContent = "No entry";
         elName.classList.add("empty");
-        elImage.classList.add("d-none");
-        elImgPlaceholder.classList.remove("d-none");
-        elType.classList.add("d-none");
-        elDesc.classList.add("d-none");
-        elDescHead.classList.add("d-none");
-        elStatsHead.classList.add("d-none");
-        elAttrPanel.classList.add("d-none");
-        elHint.classList.remove("d-none");
+        elImage.classList.add("is-hidden");
+        elImgPlaceholder.classList.remove("is-hidden");
+        elType.classList.add("is-hidden");
+        elDesc.classList.add("is-hidden");
+        elDescHead.classList.add("is-hidden");
+        elStatsHead.classList.add("is-hidden");
+        elAttrPanel.classList.add("is-hidden");
+        elHint.classList.remove("is-hidden");
         document.title = "Elden Ring Codex | Bosses, weapons and items browser";
         elAttrs.innerHTML = '<div class="attr-empty">&mdash;</div>';
         return;
       }
 
-      elHint.classList.add("d-none");
+      elHint.classList.add("is-hidden");
 
       var entry = results[i];
       var it = entry.it;
@@ -1144,27 +536,27 @@
       if (it.image) {
         elImage.src = it.image;
         elImage.alt = it.name || "";
-        elImage.classList.remove("d-none");
-        elImgPlaceholder.classList.add("d-none");
+        elImage.classList.remove("is-hidden");
+        elImgPlaceholder.classList.add("is-hidden");
       } else {
-        elImage.classList.add("d-none");
-        elImgPlaceholder.classList.remove("d-none");
+        elImage.classList.add("is-hidden");
+        elImgPlaceholder.classList.remove("is-hidden");
       }
 
       if (g) {
         elType.textContent = g.single;
-        elType.classList.remove("d-none");
+        elType.classList.remove("is-hidden");
       } else {
-        elType.classList.add("d-none");
+        elType.classList.add("is-hidden");
       }
 
       if (it.description) {
         elDesc.textContent = it.description;
-        elDesc.classList.remove("d-none");
-        elDescHead.classList.remove("d-none");
+        elDesc.classList.remove("is-hidden");
+        elDescHead.classList.remove("is-hidden");
       } else {
-        elDesc.classList.add("d-none");
-        elDescHead.classList.add("d-none");
+        elDesc.classList.add("is-hidden");
+        elDescHead.classList.add("is-hidden");
       }
 
       var skip = ["id", "name", "image", "description"];
@@ -1195,8 +587,8 @@
         }
       });
 
-      elStatsHead.classList.toggle("d-none", statCount === 0);
-      elAttrPanel.classList.remove("d-none");
+      elStatsHead.classList.toggle("is-hidden", statCount === 0);
+      elAttrPanel.classList.remove("is-hidden");
       if (attrCount === 0) elAttrs.innerHTML = '<div class="attr-empty">No attributes recorded.</div>';
     }
 
@@ -1250,6 +642,7 @@
     syncClear();
     getEntry();
   </script>
+  <script src="../assets/chrome.js"></script>
 </body>
 
 </html>
